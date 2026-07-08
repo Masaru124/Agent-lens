@@ -1,0 +1,22 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install build dependencies (for packages that might need compilation e.g. bcrypt)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy packaging configuration and package source code
+COPY pyproject.toml README.md /app/
+COPY agentlens /app/agentlens/
+
+# Install the package
+RUN pip install --no-cache-dir .
+
+# Copy migrations
+COPY migrations /app/migrations/
+
+EXPOSE 8340
+
+CMD ["uvicorn", "agentlens.main:app", "--host", "0.0.0.0", "--port", "8340"]

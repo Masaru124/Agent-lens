@@ -1,0 +1,74 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: ../deploy/docker/Dockerfile.server
+    ports:
+      - "8340:8340"
+    environment:
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default_password
+      - REDIS_URL=redis://redis:6379/0
+      - SQLITE_PATH=/data/agentlens.db
+      - BLOB_STORAGE_PATH=/data/blobs
+    volumes:
+      - server_data:/data
+    depends_on:
+      - clickhouse
+      - redis
+
+  worker:
+    build:
+      context: ./server
+      dockerfile: ../deploy/docker/Dockerfile.server
+    command: python -m agentlens.worker.tasks
+    environment:
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default_password
+      - REDIS_URL=redis://redis:6379/0
+      - SQLITE_PATH=/data/agentlens.db
+      - BLOB_STORAGE_PATH=/data/blobs
+    volumes:
+      - server_data:/data
+    depends_on:
+      - clickhouse
+      - redis
+
+  ui:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.ui
+    ports:
+      - "8341:80"
+    environment:
+      - API_URL=http://server:8340
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    ports:
+      - "9000:9000"    # Native protocol
+      - "8123:8123"    # HTTP interface
+    environment:
+      - CLICKHOUSE_DB=default
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default_password
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ./deploy/docker/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  server_data:
+  ch_data:

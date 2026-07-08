@@ -1,0 +1,7 @@
+FROM nginx:alpine
+
+RUN echo '<!DOCTYPE html><html><head><title>AgentLens UI</title><style>body { background: #0f172a; color: #f8fafc; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; } h1 { font-size: 2rem; border-bottom: 2px solid #38bdf8; padding-bottom: 10px; }</style></head><body><h1>AgentLens UI Dashboard (Phase 1 Foundation Placeholder)</h1></body></html>' > /usr/share/nginx/html/index.html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

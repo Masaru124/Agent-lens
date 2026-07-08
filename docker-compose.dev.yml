@@ -1,0 +1,11 @@
+services:
+  server:
+    volumes:
+      - ./server/agentlens:/app/agentlens
+      - ./server/migrations:/app/migrations
+    command: uvicorn agentlens.main:app --host 0.0.0.0 --port 8340 --reload
+
+  worker:
+    volumes:
+      - ./server/agentlens:/app/agentlens
+      - ./server/migrations:/app/migrations

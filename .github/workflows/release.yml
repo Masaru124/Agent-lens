@@ -1,0 +1,17 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Build Docker images
+      run: |
+        docker build -t agentlens-server:${{ github.ref_name }} -f deploy/docker/Dockerfile.server ./server
+        docker build -t agentlens-ui:${{ github.ref_name }} -f deploy/docker/Dockerfile.ui ./ui
