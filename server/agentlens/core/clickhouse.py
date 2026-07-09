@@ -57,4 +57,8 @@ class ClickHouseClientManager:
             self.connect()
         return self.client.query(query_str, parameters=parameters)
 
+    def query_as_dicts(self, query_str: str, parameters: dict = None):
+        res = self.query(query_str, parameters=parameters)
+        return [dict(zip(res.column_names, row)) for row in res.result_rows]
+
 ch_manager = ClickHouseClientManager()

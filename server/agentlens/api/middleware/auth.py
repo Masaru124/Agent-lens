@@ -11,7 +11,7 @@ class APIKeyAuthMiddleware(BaseHTTPMiddleware):
         try:
             path = request.url.path
             
-            # Bypass auth for documentation, health check, and websocket routes
+            # Bypass auth for documentation, health check, and websocket connections
             if (
                 path in ["/health", "/docs", "/redoc", "/openapi.json"]
                 or path.startswith("/ws/")
